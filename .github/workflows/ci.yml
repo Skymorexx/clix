@@ -1,0 +1,201 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  lint-python:
+    name: Lint Python Code
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install ruff black mypy
+
+      - name: Run ruff
+        run: ruff check apps/api packages/core packages/schemas
+
+      - name: Run black
+        run: black --check apps/api packages/core packages/schemas
+
+      - name: Run mypy
+        run: mypy apps/api packages/core packages/schemas
+        continue-on-error: true
+
+  test-python:
+    name: Test Python Code
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[dev]"
+
+      - name: Run tests
+        run: pytest --cov=apps.api --cov=packages.core --cov-report=xml --cov-report=term
+
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v3
+        with:
+          file: ./coverage.xml
+          flags: python
+          name: python-coverage
+        continue-on-error: true
+
+  lint-typescript:
+    name: Lint TypeScript Code
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: apps/gui/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/gui
+        run: npm ci
+
+      - name: Run ESLint
+        working-directory: apps/gui
+        run: npm run lint
+
+      - name: Check formatting
+        working-directory: apps/gui
+        run: npm run format -- --check
+
+  build-api:
+    name: Build API
+    runs-on: ubuntu-latest
+    needs: [lint-python, test-python]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ".[build]"
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller --onefile \
+            --name anket-parser-api \
+            --add-data "packages/schemas/definitions:packages/schemas/definitions" \
+            apps/api/app/main.py
+
+      - name: Upload API artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: api-binary
+          path: dist/anket-parser-api
+
+  build-gui:
+    name: Build GUI
+    runs-on: ${{ matrix.os }}
+    needs: [lint-typescript]
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+          cache-dependency-path: apps/gui/package-lock.json
+
+      - name: Set up Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          override: true
+
+      - name: Install dependencies (Ubuntu)
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libwebkit2gtk-4.0-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install Node dependencies
+        working-directory: apps/gui
+        run: npm ci
+
+      - name: Build Tauri app
+        working-directory: apps/gui
+        run: npm run tauri:build
+
+      - name: Upload GUI artifact (Linux)
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v3
+        with:
+          name: gui-linux
+          path: apps/gui/src-tauri/target/release/bundle/appimage/*.AppImage
+
+      - name: Upload GUI artifact (Windows)
+        if: matrix.os == 'windows-latest'
+        uses: actions/upload-artifact@v3
+        with:
+          name: gui-windows
+          path: apps/gui/src-tauri/target/release/bundle/msi/*.msi
+
+      - name: Upload GUI artifact (macOS)
+        if: matrix.os == 'macos-latest'
+        uses: actions/upload-artifact@v3
+        with:
+          name: gui-macos
+          path: apps/gui/src-tauri/target/release/bundle/dmg/*.dmg
+
+  docker:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+    needs: [lint-python, test-python]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: anket-parser-api:latest
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

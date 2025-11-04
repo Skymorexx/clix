@@ -1,0 +1,51 @@
+name: example_survey
+version: "1.0.0"
+description: "Örnek anket şeması"
+
+fields:
+  - name: full_name
+    type: string
+    required: true
+    description: "Katılımcının tam adı"
+    validation:
+      min_length: 2
+      max_length: 100
+
+  - name: email
+    type: email
+    required: true
+    description: "E-posta adresi"
+    validation:
+      pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+
+  - name: phone
+    type: string
+    required: false
+    description: "Telefon numarası"
+    validation:
+      pattern: "^[0-9]{10}$"
+
+  - name: birth_date
+    type: date
+    required: false
+    description: "Doğum tarihi"
+    validation:
+      format: "YYYY-MM-DD"
+
+  - name: city
+    type: string
+    required: false
+    description: "Şehir"
+
+  - name: submission_date
+    type: date
+    required: true
+    description: "Form gönderim tarihi"
+    default: "today"
+
+  - name: comments
+    type: text
+    required: false
+    description: "Ek yorumlar"
+    validation:
+      max_length: 1000

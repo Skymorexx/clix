@@ -1,0 +1,68 @@
+name: customer_form
+version: "1.0.0"
+description: "Müşteri bilgi formu şeması"
+
+fields:
+  - name: customer_id
+    type: string
+    required: false
+    description: "Müşteri ID"
+
+  - name: company_name
+    type: string
+    required: true
+    description: "Şirket adı"
+    validation:
+      min_length: 2
+      max_length: 200
+
+  - name: contact_person
+    type: string
+    required: true
+    description: "İletişim kurulacak kişi"
+    validation:
+      min_length: 2
+      max_length: 100
+
+  - name: email
+    type: email
+    required: true
+    description: "E-posta adresi"
+
+  - name: phone
+    type: string
+    required: true
+    description: "Telefon numarası"
+
+  - name: address
+    type: text
+    required: false
+    description: "Adres"
+
+  - name: industry
+    type: string
+    required: false
+    description: "Sektör"
+    validation:
+      enum:
+        - "Teknoloji"
+        - "Finans"
+        - "Sağlık"
+        - "Eğitim"
+        - "Perakende"
+        - "Diğer"
+
+  - name: employee_count
+    type: number
+    required: false
+    description: "Çalışan sayısı"
+    validation:
+      min: 1
+      max: 1000000
+
+  - name: notes
+    type: text
+    required: false
+    description: "Notlar"
+    validation:
+      max_length: 2000

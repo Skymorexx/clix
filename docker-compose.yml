@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: anket-parser-api
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=False
+      - API_V1_PREFIX=/api/v1
+      - PROJECT_NAME=Anket Parser API
+      - BACKEND_CORS_ORIGINS=http://localhost:3000,http://localhost:1420
+      - MAX_UPLOAD_SIZE=52428800
+      - OCR_ENABLED=False
+    volumes:
+      # Mount for development (comment out for production)
+      - ./apps/api:/app/apps/api
+      - ./packages:/app/packages
+      # Persistent storage for uploads and outputs
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Opsiyonel: PostgreSQL database
+  # db:
+  #   image: postgres:15-alpine
+  #   container_name: anket-parser-db
+  #   environment:
+  #     - POSTGRES_USER=anket_parser
+  #     - POSTGRES_PASSWORD=changeme
+  #     - POSTGRES_DB=anket_parser
+  #   volumes:
+  #     - postgres_data:/var/lib/postgresql/data
+  #   ports:
+  #     - "5432:5432"
+  #   restart: unless-stopped
+
+  # Opsiyonel: Redis for caching
+  # redis:
+  #   image: redis:7-alpine
+  #   container_name: anket-parser-redis
+  #   ports:
+  #     - "6379:6379"
+  #   restart: unless-stopped
+
+volumes:
+  # postgres_data:
+  data:
+  logs:
+
+networks:
+  default:
+    name: anket-parser-network

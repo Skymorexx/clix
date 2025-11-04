@@ -1,0 +1,20 @@
+name: Keratoakantom
+version: 1.0.0
+description: Keratoakantom Hasta TAakip Forma
+fields:
+- name: Ad Soyad
+  type: string
+  required: false
+  excel_column: ad_soyad
+- name: Protokol No
+  type: number
+  required: false
+  excel_column: hasta_no
+- name: Tanı Yaşı
+  type: number
+  required: false
+  excel_column: tani_yasi
+- name: Cinsiyet
+  type: string
+  required: false
+  excel_column: cinsiyet

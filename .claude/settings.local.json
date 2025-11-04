@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python -m uvicorn:*)",
+      "Bash(pip install:*)",
+      "Bash(timeout /t 3)",
+      "Bash(curl:*)",
+      "Bash(npm run dev:*)",
+      "Bash(where:*)",
+      "Bash(dir:*)",
+      "Bash(nul)",
+      "Bash(findstr:*)",
+      "Bash(python:*)",
+      "Bash(netstat:*)",
+      "Bash(test_response.json 2)",
+      "Bash(test_response_ocr.json 2)",
+      "Bash(timeout:*)",
+      "Bash(taskkill:*)",
+      "Bash(if exist node_modules.vite rmdir /s /q node_modules.vite)",
+      "Bash(git init:*)",
+      "Bash(git branch:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

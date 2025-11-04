@@ -1,0 +1,85 @@
+name: hasta_bilgi_formu
+version: "1.0.0"
+description: "Hasta Bilgi Formu Şeması - Klinik formlar için"
+
+# Excel'de görünecek sütunlar - Sıralama önemli!
+fields:
+  - name: ad_soyad
+    type: string
+    required: true
+    description: "Hastanın adı ve soyadı"
+    excel_column: "Ad Soyad"
+    validation:
+      min_length: 2
+      max_length: 100
+
+  - name: dogum_tarihi
+    type: date
+    required: false
+    description: "Doğum tarihi"
+    excel_column: "Doğum Tarihi"
+    validation:
+      format: "DD/MM/YYYY"
+
+  - name: telefon
+    type: string
+    required: false
+    description: "Telefon numarası"
+    excel_column: "Telefon"
+    validation:
+      pattern: "^[+]?[0-9\\s()-]+$"
+
+  - name: eposta
+    type: email
+    required: false
+    description: "E-posta adresi"
+    excel_column: "E-posta"
+    validation:
+      pattern: "^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$"
+
+  - name: adres
+    type: text
+    required: false
+    description: "Adres bilgisi"
+    excel_column: "Adres"
+    validation:
+      max_length: 500
+
+  - name: kan_grubu
+    type: string
+    required: false
+    description: "Kan grubu"
+    excel_column: "Kan Grubu"
+    validation:
+      allowed_values: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "A Rh+", "A Rh-", "B Rh+", "B Rh-", "AB Rh+", "AB Rh-", "O Rh+", "O Rh-"]
+
+  - name: kronik_hastalik
+    type: text
+    required: false
+    description: "Kronik hastalık bilgisi"
+    excel_column: "Kronik Hastalık"
+    validation:
+      max_length: 500
+
+  - name: alerji
+    type: text
+    required: false
+    description: "Alerji bilgisi"
+    excel_column: "Alerji"
+    validation:
+      max_length: 500
+
+  - name: notlar
+    type: text
+    required: false
+    description: "Ek notlar ve açıklamalar"
+    excel_column: "Notlar"
+    validation:
+      max_length: 1000
+
+  - name: kayit_tarihi
+    type: date
+    required: false
+    description: "Kayıt tarihi"
+    excel_column: "Kayıt Tarihi"
+    default: "today"
