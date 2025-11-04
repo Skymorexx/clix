@@ -284,25 +284,25 @@
   overflow: auto;
   background: var(--bg-tertiary);
   min-height: 500px;
+  max-height: 700px;
+  padding: 20px;
   display: flex;
-  align-items: center;
   justify-content: center;
+  align-items: flex-start;
 }
 
-.pdf-canvas,
+.pdf-canvas {
+  display: block;
+  position: relative;
+}
+
 .overlay-canvas {
   position: absolute;
-  top: 50%;
+  top: 20px;
   left: 50%;
-  transform: translate(-50%, -50%);
-  max-width: 100%;
-  max-height: 100%;
-  width: auto;
-  height: auto;
-}
-
-.overlay-canvas {
+  transform: translateX(-50%);
   cursor: crosshair;
+  pointer-events: auto;
 }
 
 .canvas-placeholder {
